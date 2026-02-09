@@ -1,0 +1,156 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Kura River Project — Schools Map</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body { height:100%; margin:0; }
+    #map { height:100%; width:100%; }
+    .legend {
+      position: fixed; bottom: 18px; left: 18px; z-index: 9999;
+      background: rgba(255,255,255,.95); padding: 10px 12px; border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+      font: 13px/1.35 system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      border: 1px solid rgba(15,23,42,.10);
+      max-width: 320px;
+    }
+    .legend .t { font-weight: 800; margin-bottom: 6px; }
+    .legend .row { display:flex; align-items:center; gap:8px; margin: 4px 0; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .drop-icon svg { display:block; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="legend">
+  <div class="t">Legend</div>
+  <div class="row"><span class="dot" style="background:#1F6FEB;"></span><span><b>Kura River</b> (highlight)</span></div>
+  <div class="row"><span class="dot" style="background:#1f3cff;"></span><span>Participating school (blue drop)</span></div>
+  <div class="row"><span class="dot" style="background:#22C55E;"></span><span>Normal water level zone</span></div>
+</div>
+<script>
+  const map = L.map('map', { center: [40.33, 49.9], zoom: 7, zoomControl: true });
+
+  const esriSat = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Tiles © Esri" }
+  ).addTo(map);
+
+  const esriLabels = L.tileLayer(
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Labels © Esri" }
+  );
+
+  const osm = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { attribution: "© OpenStreetMap contributors" }
+  );
+
+  
+  const schoolsLayer = L.featureGroup();
+  const dropIcon = L.divIcon({
+    className: 'drop-icon',
+    html: `<svg width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M14 1C14 1 4 13 4 20.5C4 28 8.9 35 14 35C19.1 35 24 28 24 20.5C24 13 14 1 14 1Z" fill="#1f3cff" stroke="rgba(15,23,42,.25)" stroke-width="1.2"/>
+  <circle cx="18" cy="19" r="4.2" fill="rgba(255,255,255,.35)"/>
+</svg>`,
+    iconSize: [28, 36],
+    iconAnchor: [14, 36],
+    popupAnchor: [0, -34]
+  });
+
+  // Kura River line
+  
+  // Kura River (emphasis polyline — approximate)
+  const kuraRiver = L.polyline([[41.822600,44.760000],[41.683100,44.826600],[41.120000,45.170000],[40.770000,47.059000],[40.617000,47.150000],[40.008690,48.477010],[39.596200,48.984800],[39.376800,49.247000]], {
+    color: "#1F6FEB",
+    weight: 5,
+    opacity: 0.9
+  }).bindTooltip("Kura River", { sticky: true });
+
+  kuraRiver.addTo(map);
+
+  // Normal zones
+  
+  const normalLayer = L.featureGroup();
+
+  L.circleMarker([40.770000, 47.059000], {
+    color: "#16A34A",
+    weight: 3,
+    radius: 7,
+    fillColor: "#22C55E",
+    fillOpacity: 0.9
+  })
+  .bindPopup(`<b>Mingəçevir — Normal water level</b><br/>Reference point marked as normal water level.<br/><span style="color:#64748b;font-size:12px">Lat 40.770000, Lon 47.059000</span>`)
+  .bindTooltip(`🟩 Mingəçevir — Normal water level`, { sticky: true })
+  .addTo(normalLayer);
+
+  normalLayer.addTo(map);
+
+
+
+  L.marker([39.589167, 47.631389], { icon: dropIcon })
+    .bindPopup(`<b>Füzuli rayonu 59 nömrəli tam orta ümumtəhsil məktəbi</b><br/>Lat 39.589167, Lon 47.631389`)
+    .bindTooltip(`Füzuli rayonu 59 nömrəli tam orta ümumtəhsil məktəbi`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([40.433889, 49.958056], { icon: dropIcon })
+    .bindPopup(`<b>Nazim İsmayılov adına 80 nömrəli tam orta məktəb</b><br/>Lat 40.433889, Lon 49.958056`)
+    .bindTooltip(`Nazim İsmayılov adına 80 nömrəli tam orta məktəb`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([40.376389, 49.857222], { icon: dropIcon })
+    .bindPopup(`<b>İlyas Əfəndiyev adına Elitar Gimnaziya</b><br/>Lat 40.376389, Lon 49.857222`)
+    .bindTooltip(`İlyas Əfəndiyev adına Elitar Gimnaziya`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([40.358611, 50.079167], { icon: dropIcon })
+    .bindPopup(`<b>Elçin Qaranzadə adına 270 nömrəli tam orta məktəb</b><br/>Lat 40.358611, Lon 50.079167`)
+    .bindTooltip(`Elçin Qaranzadə adına 270 nömrəli tam orta məktəb`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([40.365278, 49.963889], { icon: dropIcon })
+    .bindPopup(`<b>Bakı şəhəri 48 saylı tam orta məktəb</b><br/>Lat 40.365278, Lon 49.963889`)
+    .bindTooltip(`Bakı şəhəri 48 saylı tam orta məktəb`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([41.699444, 46.379722], { icon: dropIcon })
+    .bindPopup(`<b>Balakən rayon Qazbinə kənd tam orta məktəbi</b><br/>Lat 41.699444, Lon 46.379722`)
+    .bindTooltip(`Balakən rayon Qazbinə kənd tam orta məktəbi`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  L.marker([40.390000, 49.834444], { icon: dropIcon })
+    .bindPopup(`<b>Heydər Əliyev adına Müasir Təhsil Kompleksi (Nəsimi, Bakı)</b><br/>Lat 40.390000, Lon 49.834444`)
+    .bindTooltip(`Heydər Əliyev adına Müasir Təhsil Kompleksi (Nəsimi, Bakı)`, { sticky: true })
+    .addTo(schoolsLayer);
+
+  schoolsLayer.addTo(map);
+
+  const overlayControl = {
+    "Kura River (highlight)": kuraRiver,
+    "Schools (all participating)": schoolsLayer,
+    "Normal water level": normalLayer,
+    "Place labels": esriLabels
+  };
+
+
+  L.control.layers(
+    {
+      "Satellite (Earth-style)": esriSat,
+      "OpenStreetMap": osm
+    },
+    overlayControl,
+    { collapsed: false }
+  ).addTo(map);
+
+  // Default: satellite + labels ON
+  esriLabels.addTo(map);
+</script>
+
+</body>
+</html>
